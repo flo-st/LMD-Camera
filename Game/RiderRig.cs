@@ -23,11 +23,11 @@ internal sealed class RiderRig
     private readonly List<(Rigidbody Body, RigidbodyInterpolation Interpolation)> _ragdollBodies = new();
 
     private FirstPersonRider? _firstPersonRider;
-    private FirstPersonRider? _ragdollRider;
     private GameObject? _ragdoll;
     private float _gameFieldOfView;
     private float _gameNearClipPlane;
     private bool _isRiderHidden;
+    private bool _isRagdollRiderNeeded;
     private bool _isRagdollSmoothed;
 
     private RiderRig(
@@ -58,6 +58,7 @@ internal sealed class RiderRig
     public Transform BikeTransform { get; }
     public Transform Head { get; }
     public bool IsRagdolling { get; private set; }
+    public FirstPersonRider? RagdollRider { get; private set; }
 
     public Vector3 RiderCenter => _centerBone.position;
     public float AgeSeconds => Time.unscaledTime - _foundAt;
@@ -89,24 +90,15 @@ internal sealed class RiderRig
     {
         UpdateRagdoll(isRagdollSmoothed);
         _firstPersonRider?.Update();
-        _ragdollRider?.Update();
+        RagdollRider?.Update();
     }
 
-    public FirstPersonRider? FindRagdollRider()
-    {
-        if (_ragdollRider is not null || _ragdoll == null) return _ragdollRider;
-
-        Transform? head = FindBone(FindRiderMesh(_ragdoll.transform), HeadBoneName);
-        if (head != null) _ragdollRider = new FirstPersonRider(_ragdoll.transform, head, _camera, _isRiderHidden);
-
-        return _ragdollRider;
-    }
-
-    public void SetFirstPerson(bool isFirstPerson, bool isRiderHidden)
+    public void SetFirstPerson(bool isFirstPerson, bool isRiderHidden, bool isImmersiveMode)
     {
         _firstPersonRider?.Destroy();
         _firstPersonRider = isFirstPerson ? new FirstPersonRider(BikeTransform, Head, _camera, isRiderHidden) : null;
         _isRiderHidden = isFirstPerson && isRiderHidden;
+        _isRagdollRiderNeeded = isFirstPerson && (isRiderHidden || isImmersiveMode);
     }
 
     public void SetCamera(CameraViewSettings? view)
@@ -149,14 +141,14 @@ internal sealed class RiderRig
         }
 
         SetRagdollSmoothed(isSmoothed);
-        if (_isRiderHidden) FindRagdollRider();
+        if (_isRagdollRiderNeeded && RagdollRider is null) CreateRagdollRider(_ragdoll.transform);
     }
 
     private void ReleaseRagdoll()
     {
         SetRagdollSmoothed(false);
-        _ragdollRider?.Destroy();
-        _ragdollRider = null;
+        RagdollRider?.Destroy();
+        RagdollRider = null;
         _ragdoll = null;
     }
 
@@ -179,6 +171,12 @@ internal sealed class RiderRig
             _ragdollBodies.Add((body, body.interpolation));
             body.interpolation = RigidbodyInterpolation.Interpolate;
         }
+    }
+
+    private void CreateRagdollRider(Transform ragdoll)
+    {
+        Transform? head = FindBone(FindRiderMesh(ragdoll), HeadBoneName);
+        if (head != null) RagdollRider = new FirstPersonRider(ragdoll, head, _camera, _isRiderHidden);
     }
 
     private static SkinnedMeshRenderer? FindRiderMesh(Transform root)

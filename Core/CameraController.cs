@@ -113,7 +113,7 @@ internal sealed class CameraController
         };
 
         rig.SetCamera(_follower?.View);
-        rig.SetFirstPerson(view == ViewMode.FirstPerson, _settings.IsRiderHidden);
+        rig.SetFirstPerson(view == ViewMode.FirstPerson, _settings.IsRiderHidden, _settings.IsImmersiveMode);
         _follower?.Reset(rig);
 
         _view = view;

@@ -43,7 +43,7 @@ internal sealed class FirstPersonFollower : CameraFollower
     {
         Transform camera = rig.CameraTransform;
 
-        if (_settings.IsImmersiveMode && rig.FindRagdollRider() is { } ragdoll)
+        if (_settings.IsImmersiveMode && rig.RagdollRider is { } ragdoll)
         {
             FollowRagdoll(camera, ragdoll, rig.Head, deltaTime);
             return;

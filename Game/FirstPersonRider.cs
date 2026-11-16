@@ -111,12 +111,16 @@ internal sealed class FirstPersonRider
     {
         Il2CppReferenceArray<Transform> bones = source.bones;
         Vector3[] bindPositions = GetBindPositions(source.sharedMesh, bones.Length);
+        bool[] isVisible = GetVisibleBones(bones);
         var viewBones = new Il2CppReferenceArray<Transform>(bones.Length);
 
         for (var i = 0; i < bones.Length; i++)
         {
             Transform bone = bones[i];
-            viewBones[i] = IsHidden(bone) ? GetCollapsePoint(FindAnchor(i, bones, bindPositions), points) : bone;
+            viewBones[i] = bone;
+            if (bone == null || isVisible[i]) continue;
+
+            viewBones[i] = GetCollapsePoint(FindAnchor(i, bones, isVisible, bindPositions), points);
         }
 
         SkinnedMeshRenderer view = new GameObject(source.name).AddComponent<SkinnedMeshRenderer>();
@@ -183,22 +187,35 @@ internal sealed class FirstPersonRider
         }
     }
 
-    private static bool IsHidden(Transform bone) => bone != null && !VisibleBones.Contains(bone.name);
+    private static bool[] GetVisibleBones(Il2CppReferenceArray<Transform> bones)
+    {
+        var isVisible = new bool[bones.Length];
+        for (var i = 0; i < bones.Length; i++)
+        {
+            Transform bone = bones[i];
+            isVisible[i] = bone != null && VisibleBones.Contains(bone.name);
+        }
 
-    private static Transform FindAnchor(int boneIndex, Il2CppReferenceArray<Transform> bones, Vector3[] bindPositions)
+        return isVisible;
+    }
+
+    private static Transform FindAnchor(
+        int boneIndex,
+        Il2CppReferenceArray<Transform> bones,
+        bool[] isVisible,
+        Vector3[] bindPositions)
     {
         Transform anchor = bones[boneIndex];
         float closestDistance = float.MaxValue;
 
         for (var i = 0; i < bones.Length; i++)
         {
-            Transform candidate = bones[i];
-            if (candidate == null || !VisibleBones.Contains(candidate.name)) continue;
+            if (!isVisible[i]) continue;
 
             float distance = (bindPositions[i] - bindPositions[boneIndex]).sqrMagnitude;
             if (distance >= closestDistance) continue;
 
-            anchor = candidate;
+            anchor = bones[i];
             closestDistance = distance;
         }
 
