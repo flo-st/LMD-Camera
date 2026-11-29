@@ -111,6 +111,8 @@ internal sealed class CameraController
 
         camera.SetView(GetViewSettings(view));
 
+        rider.SetLampShake(view == ViewMode.Default);
+
         if (view == ViewMode.FirstPerson) _firstPerson = new FirstPersonCamera(_settings, camera, rider);
         if (view == ViewMode.ThirdPerson) _thirdPerson = new ThirdPersonCamera(_settings, camera, rider);
     }

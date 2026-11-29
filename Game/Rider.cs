@@ -1,3 +1,4 @@
+using Il2CppMegagon.Downhill.Vehicle;
 using Il2CppMegagon.Downhill.Vehicle.Controller;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ internal sealed class Rider
     private const string CenterBoneName = "cog_BindJNT";
 
     private readonly BikeLocomotion _locomotion;
+    private readonly VehicleLights? _lights;
+    private readonly Vector2 _gameLampShake;
     private readonly List<(Rigidbody Body, RigidbodyInterpolation Interpolation)> _smoothedBodies = new();
 
     private Rider(Transform bike, Transform head, Transform center, BikeLocomotion locomotion)
@@ -20,6 +23,8 @@ internal sealed class Rider
         Head = head;
         Center = center;
         _locomotion = locomotion;
+        _lights = bike.GetComponentInChildren<VehicleLights>(true);
+        _gameLampShake = _lights == null ? Vector2.zero : _lights.m_rotationShake;
     }
 
     public Transform Bike { get; }
@@ -55,7 +60,16 @@ internal sealed class Rider
         else RestoreRagdollSmoothing();
     }
 
-    public void Release() => RestoreRagdollSmoothing();
+    public void SetLampShake(bool isShaking)
+    {
+        if (_lights != null) _lights.m_rotationShake = isShaking ? _gameLampShake : Vector2.zero;
+    }
+
+    public void Release()
+    {
+        RestoreRagdollSmoothing();
+        SetLampShake(true);
+    }
 
     private void UpdateRagdoll()
     {
