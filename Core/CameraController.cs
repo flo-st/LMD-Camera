@@ -129,12 +129,6 @@ internal sealed class CameraController
         ViewMode? view = ReadRequestedView();
         if (view is null || view == _view) return;
 
-        if (_rider is { IsRagdolling: true })
-        {
-            _log.Msg("Camera switching is disabled during ragdoll");
-            return;
-        }
-
         _view = view.Value;
         _settings.LastView = _view;
         _isViewOutdated = true;

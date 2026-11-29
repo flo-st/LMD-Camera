@@ -23,6 +23,7 @@ internal sealed class FirstPersonCamera
     private Vector3 _lastBikeUp;
     private Vector3 _forward;
     private float _spinDegreesPerSecond;
+    private bool _hasFollowedBike;
     private bool _isOnRagdoll;
     private Quaternion _cameraRotationInHead;
     private Transform? _hiddenRagdoll;
@@ -82,6 +83,7 @@ internal sealed class FirstPersonCamera
         _lastBikeUp = _bikeUp;
         _forward = bike.forward;
         _spinDegreesPerSecond = 0f;
+        _hasFollowedBike = false;
         _isOnRagdoll = false;
     }
 
@@ -104,6 +106,8 @@ internal sealed class FirstPersonCamera
         Quaternion rotation = Quaternion.Slerp(_camera.Rotation, GetBikeLookRotation(), rotationFactor);
 
         _camera.Place(bike.TransformPoint(_headOffset + ViewOffset), rotation);
+
+        _hasFollowedBike = true;
     }
 
     private Quaternion GetBikeLookRotation()
@@ -131,7 +135,8 @@ internal sealed class FirstPersonCamera
     {
         if (!_isOnRagdoll)
         {
-            _cameraRotationInHead = Quaternion.Inverse(_rider.Head.rotation) * _camera.Rotation;
+            Quaternion lookRotation = _hasFollowedBike ? _camera.Rotation : GetBikeLookRotation();
+            _cameraRotationInHead = Quaternion.Inverse(_rider.Head.rotation) * lookRotation;
             _isOnRagdoll = true;
         }
 

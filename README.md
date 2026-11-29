@@ -36,7 +36,7 @@ _Optional, enable in config:_
 | Default View (original camera) | `2`         |
 | Third-Person View              | `3`         |
 
-Last used view is restored on next launch. Switching is disabled during crashes.
+Last used view is restored on next launch.
 
 ### In-Game Camera Adjustments
 
