@@ -21,6 +21,7 @@ internal sealed class CameraController
     private ViewMode _view;
     private bool _isViewOutdated;
     private bool _isGameCameraOff;
+    private bool _isOnDrone;
     private float _nextSearchTime;
     private float _startTime;
 
@@ -125,10 +126,12 @@ internal sealed class CameraController
     private void UpdateShownView(GameCamera camera, Rider rider)
     {
         bool isGameCameraOff = camera.IsSwitchedOff;
-        if (!_isViewOutdated && isGameCameraOff == _isGameCameraOff) return;
+        bool isOnDrone = rider.Drone != null;
+        if (!_isViewOutdated && isGameCameraOff == _isGameCameraOff && isOnDrone == _isOnDrone) return;
 
         _isViewOutdated = false;
         _isGameCameraOff = isGameCameraOff;
+        _isOnDrone = isOnDrone;
 
         ShowView(isGameCameraOff ? ViewMode.Default : _view, camera, rider);
     }

@@ -12,16 +12,23 @@ internal sealed class TogetherSpectating
     private readonly Func<bool> _isWatching;
     private readonly Func<Transform?> _bike;
     private readonly Func<Transform?> _ragdoll;
+    private readonly Func<Transform?>? _drone;
 
-    private TogetherSpectating(Func<bool> isWatching, Func<Transform?> bike, Func<Transform?> ragdoll)
+    private TogetherSpectating(
+        Func<bool> isWatching,
+        Func<Transform?> bike,
+        Func<Transform?> ragdoll,
+        Func<Transform?>? drone)
     {
         _isWatching = isWatching;
         _bike = bike;
         _ragdoll = ragdoll;
+        _drone = drone;
     }
 
     public Transform? WatchedBike { get; private set; }
     public Transform? WatchedRagdoll { get; private set; }
+    public Transform? WatchedDrone { get; private set; }
 
     public static TogetherSpectating? Find()
     {
@@ -37,7 +44,7 @@ internal sealed class TogetherSpectating
             Func<Transform?>? ragdoll = FindGetter<Transform?>(type, "Ragdoll");
             if (isWatching is null || bike is null || ragdoll is null) return null;
 
-            return new TogetherSpectating(isWatching, bike, ragdoll);
+            return new TogetherSpectating(isWatching, bike, ragdoll, FindGetter<Transform?>(type, "Drone"));
         }
         catch (Exception)
         {
@@ -50,6 +57,7 @@ internal sealed class TogetherSpectating
         bool isWatching = _isWatching();
         WatchedBike = isWatching ? _bike() : null;
         WatchedRagdoll = isWatching ? _ragdoll() : null;
+        WatchedDrone = isWatching && _drone is not null ? _drone() : null;
     }
 
     private static Func<T>? FindGetter<T>(Type type, string name)

@@ -55,6 +55,25 @@ internal sealed class RendererHiding
         return hiding;
     }
 
+    public static RendererHiding KeepShadowsOnly(Transform root)
+    {
+        var hiding = new RendererHiding();
+
+        foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer.shadowCastingMode == ShadowCastingMode.Off)
+            {
+                hiding._hiddenRenderers.Add((renderer, renderer.forceRenderingOff));
+            }
+            else
+            {
+                hiding._shadowOnlyRenderers.Add((renderer, renderer.shadowCastingMode));
+            }
+        }
+
+        return hiding;
+    }
+
     public void UpdateCollapsePoints()
     {
         foreach ((Transform point, Transform anchor) in _collapsePoints)

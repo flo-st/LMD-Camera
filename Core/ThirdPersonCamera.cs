@@ -36,10 +36,10 @@ internal sealed class ThirdPersonCamera
         _camera = camera;
         _rider = rider;
 
-        Transform followed = rider.Bike;
+        Transform followed = rider.FollowedTransform;
         if (TryGetHeading(followed, out Vector3 heading)) _heading = heading;
 
-        _localSpinCenter = followed.InverseTransformPoint(rider.Center.position);
+        _localSpinCenter = followed.InverseTransformPoint(rider.FollowedCenter);
         _focusHeight = followed.position.y;
         _ragdollBlend = rider.IsRagdolling ? 1f : 0f;
         _lastPosition = followed.position;
@@ -47,7 +47,7 @@ internal sealed class ThirdPersonCamera
 
     public void Follow(float deltaTime)
     {
-        Transform followed = _rider.Bike;
+        Transform followed = _rider.FollowedTransform;
         Vector3 followedPosition = followed.position;
         bool isRagdolling = _rider.IsRagdolling;
 
@@ -63,7 +63,7 @@ internal sealed class ThirdPersonCamera
 
         if (!isRagdolling && followed.up.y > UprightMinUpY)
         {
-            Vector3 center = followed.InverseTransformPoint(_rider.Center.position);
+            Vector3 center = followed.InverseTransformPoint(_rider.FollowedCenter);
             float centerFactor = Smoothing.GetFactor(SpinCenterSmoothing, deltaTime);
             _localSpinCenter = Vector3.Lerp(_localSpinCenter, center, centerFactor);
         }

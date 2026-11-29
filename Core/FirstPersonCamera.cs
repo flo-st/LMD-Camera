@@ -35,8 +35,18 @@ internal sealed class FirstPersonCamera
         _view = settings.FirstPerson;
         _camera = camera;
         _rider = rider;
-        _riderHiding = HideRider(rider.Bike);
-        _isRagdollHidden = settings.IsRiderHidden || settings.IsImmersiveMode;
+
+        Transform? drone = rider.Drone;
+
+        if (drone != null)
+        {
+            _riderHiding = RendererHiding.KeepShadowsOnly(drone);
+        }
+        else
+        {
+            _riderHiding = HideRider(rider.Bike);
+            _isRagdollHidden = settings.IsRiderHidden || settings.IsImmersiveMode;
+        }
 
         ResetFollowing();
 
@@ -52,6 +62,14 @@ internal sealed class FirstPersonCamera
 
         _riderHiding.UpdateCollapsePoints();
         _ragdollHiding?.UpdateCollapsePoints();
+
+        Transform? drone = _rider.Drone;
+
+        if (drone != null)
+        {
+            _camera.Place(drone.position, drone.rotation);
+            return;
+        }
 
         Transform? ragdollHead = _rider.RagdollHead;
 

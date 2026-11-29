@@ -42,6 +42,9 @@ internal sealed class Rider
     public bool IsRagdolling { get; private set; }
 
     public bool IsWatched => _spectating is not null;
+    public Transform? Drone => _spectating?.WatchedDrone;
+    public Transform FollowedTransform => Drone != null ? Drone : Bike;
+    public Vector3 FollowedCenter => Drone != null ? Drone.position : Center.position;
     public bool IsAlive => Bike != null && Head != null && Center != null;
 
     public static Rider? FindOwn()
