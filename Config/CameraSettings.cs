@@ -42,6 +42,7 @@ internal sealed class CameraSettings
     public CameraViewSettings ThirdPerson { get; private set; }
     public float ThirdPersonHeadingSmoothing { get; private set; }
     public float ThirdPersonVerticalSmoothing { get; private set; }
+    public bool IsThirdPersonTrickMode { get; private set; }
 
     public KeyCode FirstPersonKey { get; private set; }
     public KeyCode DefaultKey { get; private set; }
@@ -97,6 +98,7 @@ internal sealed class CameraSettings
             fieldOfView: 80, nearClipPlane: 0.3, forward: -3.3, height: 4.3, pitch: -16, stepMeters: 0.1);
         ThirdPersonHeadingSmoothing = (float) Read("ThirdPersonHeadingSmoothing", 3.0);
         ThirdPersonVerticalSmoothing = (float) Read("ThirdPersonVerticalSmoothing", 6.0);
+        IsThirdPersonTrickMode = Read("ThirdPersonTrickMode", false);
 
         FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);
         DefaultKey = Read("DefaultKey", KeyCode.Alpha2);

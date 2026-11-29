@@ -12,6 +12,7 @@ _Optional, enable in config:_
 
 - Immersive ragdoll mode
 - Hide rider
+- Trick camera for third person
 - In-game camera adjustments
 
 ## Installation

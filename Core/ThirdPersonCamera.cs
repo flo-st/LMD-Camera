@@ -12,6 +12,10 @@ internal sealed class ThirdPersonCamera
     private const float UprightMinUpY = 0.9f;
     private const float SpinCenterSmoothing = 1f;
     private const float RagdollSwitchSmoothing = 4f;
+    private const float TrickMinSpeed = 1f;
+    private const float TrickFullSpeed = 4f;
+    private const float TeleportSpeed = 60f;
+    private const float VelocitySmoothing = 8f;
 
     private readonly CameraSettings _settings;
     private readonly CameraViewSettings _view;
@@ -22,6 +26,8 @@ internal sealed class ThirdPersonCamera
     private Vector3 _localSpinCenter;
     private float _focusHeight;
     private float _ragdollBlend;
+    private Vector3 _lastPosition;
+    private Vector3 _velocity;
 
     public ThirdPersonCamera(CameraSettings settings, GameCamera camera, Rider rider)
     {
@@ -36,6 +42,7 @@ internal sealed class ThirdPersonCamera
         _localSpinCenter = followed.InverseTransformPoint(rider.Center.position);
         _focusHeight = followed.position.y;
         _ragdollBlend = rider.IsRagdolling ? 1f : 0f;
+        _lastPosition = followed.position;
     }
 
     public void Follow(float deltaTime)
@@ -44,8 +51,12 @@ internal sealed class ThirdPersonCamera
         Vector3 followedPosition = followed.position;
         bool isRagdolling = _rider.IsRagdolling;
 
+        UpdateVelocity(followedPosition, deltaTime);
+
         if (!isRagdolling && TryGetHeading(followed, out Vector3 heading))
         {
+            if (_settings.IsThirdPersonTrickMode) heading = GetTravelHeading(heading);
+
             float headingFactor = Smoothing.GetFactor(_settings.ThirdPersonHeadingSmoothing, deltaTime);
             _heading = Vector3.Slerp(_heading, heading, headingFactor);
         }
@@ -74,6 +85,34 @@ internal sealed class ThirdPersonCamera
             : Quaternion.LookRotation(lookDirection, Vector3.up) * Quaternion.Euler(_view.Pitch, 0f, 0f);
 
         _camera.Place(position, rotation);
+    }
+
+    private void UpdateVelocity(Vector3 position, float deltaTime)
+    {
+        Vector3 moved = position - _lastPosition;
+        _lastPosition = position;
+        if (deltaTime <= 0f) return;
+
+        var velocity = new Vector3(moved.x, 0f, moved.z) / deltaTime;
+
+        if (velocity.sqrMagnitude > TeleportSpeed * TeleportSpeed)
+        {
+            _velocity = Vector3.zero;
+            return;
+        }
+
+        _velocity = Vector3.Lerp(_velocity, velocity, Smoothing.GetFactor(VelocitySmoothing, deltaTime));
+    }
+
+    private Vector3 GetTravelHeading(Vector3 bikeHeading)
+    {
+        float speed = _velocity.magnitude;
+        if (speed < TrickMinSpeed) return bikeHeading;
+
+        float travelWeight = Mathf.InverseLerp(TrickMinSpeed, TrickFullSpeed, speed);
+        Vector3 heading = Vector3.Slerp(bikeHeading, _velocity / speed, travelWeight);
+        heading.y = 0f;
+        return heading.sqrMagnitude < MinLengthSquared ? bikeHeading : heading.normalized;
     }
 
     private static bool TryGetHeading(Transform followed, out Vector3 heading)
