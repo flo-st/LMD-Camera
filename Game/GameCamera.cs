@@ -44,6 +44,7 @@ internal sealed class GameCamera
 
     public CameraViewSettings? View { get; private set; }
     public Quaternion Rotation => _hasPose ? _rotation : _transform.rotation;
+    public bool IsSwitchedOff => !_playCamera.enabled;
     public bool IsAlive => _cameraObject != null && _cameraObject.activeInHierarchy;
 
     public static GameCamera? Find()

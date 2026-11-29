@@ -19,6 +19,7 @@ internal sealed class CameraController
     private ThirdPersonCamera? _thirdPerson;
     private ViewMode _view;
     private bool _isViewOutdated;
+    private bool _isGameCameraOff;
     private float _nextSearchTime;
     private float _startTime;
 
@@ -97,10 +98,13 @@ internal sealed class CameraController
 
     private void UpdateShownView(GameCamera camera, Rider rider)
     {
-        if (!_isViewOutdated) return;
+        bool isGameCameraOff = camera.IsSwitchedOff;
+        if (!_isViewOutdated && isGameCameraOff == _isGameCameraOff) return;
 
         _isViewOutdated = false;
-        ShowView(_view, camera, rider);
+        _isGameCameraOff = isGameCameraOff;
+
+        ShowView(isGameCameraOff ? ViewMode.Default : _view, camera, rider);
     }
 
     private void ShowView(ViewMode view, GameCamera camera, Rider rider)
