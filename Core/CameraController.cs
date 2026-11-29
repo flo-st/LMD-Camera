@@ -7,80 +7,137 @@ namespace LmdCamera.Core;
 
 internal sealed class CameraController
 {
-    private const float RigSearchIntervalSeconds = 0.5f;
-    private const float RigSettleSeconds = 1f;
+    private const float RiderSearchIntervalSeconds = 0.5f;
+    private const float RiderSettleSeconds = 1f;
 
     private readonly CameraSettings _settings;
     private readonly MelonLogger.Instance _log;
-    private readonly FirstPersonFollower _firstPerson;
-    private readonly ThirdPersonFollower _thirdPerson;
 
-    private RiderRig? _rig;
-    private CameraFollower? _follower;
-    private ViewMode? _view;
-    private float _nextRigSearchTime;
+    private GameCamera? _camera;
+    private Rider? _rider;
+    private FirstPersonCamera? _firstPerson;
+    private ThirdPersonCamera? _thirdPerson;
+    private ViewMode _view;
+    private bool _isViewOutdated;
+    private float _nextSearchTime;
+    private float _startTime;
 
     public CameraController(CameraSettings settings, MelonLogger.Instance log)
     {
         _settings = settings;
         _log = log;
-        _firstPerson = new FirstPersonFollower(settings);
-        _thirdPerson = new ThirdPersonFollower(settings);
+        _view = settings.LastView;
     }
 
     public void Update()
     {
-        if (_view is null)
-        {
-            RefreshRig();
-            return;
-        }
+        if (_settings.ReloadIfChanged()) _isViewOutdated = true;
 
-        if (_settings.ReloadIfChanged() && _rig is { IsAlive: true } rig) ApplyView(_view.Value, rig);
+        if (!Input.anyKeyDown) return;
 
         HandleViewKeys();
-        if (_settings.AllowAdjustments && _follower is not null) HandleAdjustmentKeys(_follower.View);
+        if (_settings.AllowAdjustments) HandleAdjustmentKeys();
     }
 
     public void LateUpdate()
     {
-        if (_rig is not { } rig) return;
-
-        if (!rig.IsAlive)
+        if (_camera is null || _rider is null)
         {
-            rig.Release();
-            _rig = null;
-            _follower = null;
-            _view = null;
+            SearchRider();
             return;
         }
 
-        rig.Update(isRagdollSmoothed: _follower is not null);
-        _follower?.Follow(rig, Time.deltaTime);
+        if (!_camera.IsAlive || !_rider.IsAlive)
+        {
+            Release();
+            return;
+        }
+
+        if (Time.unscaledTime < _startTime) return;
+
+        UpdateShownView(_camera, _rider);
+
+        _rider.Update(isRagdollSmoothed: _camera.View is not null);
+
+        float deltaTime = Time.deltaTime;
+
+        _firstPerson?.Follow(deltaTime);
+        _thirdPerson?.Follow(deltaTime);
     }
 
-    private void RefreshRig()
+    private void SearchRider()
     {
         float time = Time.unscaledTime;
-        if (time < _nextRigSearchTime) return;
+        if (time < _nextSearchTime) return;
 
-        _nextRigSearchTime = time + RigSearchIntervalSeconds;
-        _rig ??= RiderRig.Find();
-        if (_rig is { AgeSeconds: >= RigSettleSeconds, IsAlive: true } rig) ApplyView(_settings.LastView, rig);
+        _nextSearchTime = time + RiderSearchIntervalSeconds;
+        if (TryFindRider()) _startTime = time + RiderSettleSeconds;
     }
+
+    private bool TryFindRider()
+    {
+        _rider = Rider.Find();
+        _camera = _rider is null ? null : GameCamera.Find();
+        _isViewOutdated = true;
+        return _camera is not null && _rider is not null;
+    }
+
+    private void Release()
+    {
+        _firstPerson?.Stop();
+        _firstPerson = null;
+        _thirdPerson = null;
+
+        _camera?.SetView(null);
+        _camera = null;
+
+        _rider?.Release();
+        _rider = null;
+    }
+
+    private void UpdateShownView(GameCamera camera, Rider rider)
+    {
+        if (!_isViewOutdated) return;
+
+        _isViewOutdated = false;
+        ShowView(_view, camera, rider);
+    }
+
+    private void ShowView(ViewMode view, GameCamera camera, Rider rider)
+    {
+        _firstPerson?.Stop();
+        _firstPerson = null;
+        _thirdPerson = null;
+
+        camera.SetView(GetViewSettings(view));
+
+        if (view == ViewMode.FirstPerson) _firstPerson = new FirstPersonCamera(_settings, camera, rider);
+        if (view == ViewMode.ThirdPerson) _thirdPerson = new ThirdPersonCamera(_settings, camera, rider);
+    }
+
+    private CameraViewSettings? GetViewSettings(ViewMode view) => view switch
+    {
+        ViewMode.FirstPerson => _settings.FirstPerson,
+        ViewMode.ThirdPerson => _settings.ThirdPerson,
+        _ => null,
+    };
 
     private void HandleViewKeys()
     {
-        if (ReadRequestedView() is not { } view || view == _view || _rig is not { IsAlive: true } rig) return;
+        ViewMode? view = ReadRequestedView();
+        if (view is null || view == _view) return;
 
-        if (rig.IsRagdolling)
+        if (_rider is { IsRagdolling: true })
         {
             _log.Msg("Camera switching is disabled during ragdoll");
             return;
         }
 
-        ApplyView(view, rig);
-        _settings.LastView = view;
+        _view = view.Value;
+        _settings.LastView = _view;
+        _isViewOutdated = true;
+
+        _log.Msg($"View: {_view}");
     }
 
     private ViewMode? ReadRequestedView()
@@ -92,32 +149,19 @@ internal sealed class CameraController
         return null;
     }
 
-    private void HandleAdjustmentKeys(CameraViewSettings view)
+    private void HandleAdjustmentKeys()
     {
+        CameraViewSettings? view = _camera?.View;
+        if (view is null) return;
+
         int forwardSteps = ReadDirection(_settings.AdjustForwardKey, _settings.AdjustBackKey);
         int heightSteps = ReadDirection(_settings.AdjustUpKey, _settings.AdjustDownKey);
         int pitchSteps = ReadDirection(_settings.AdjustPitchDownKey, _settings.AdjustPitchUpKey);
         if (forwardSteps == 0 && heightSteps == 0 && pitchSteps == 0) return;
 
         view.Adjust(forwardSteps, heightSteps, pitchSteps);
+
         _settings.Save();
-    }
-
-    private void ApplyView(ViewMode view, RiderRig rig)
-    {
-        _follower = view switch
-        {
-            ViewMode.FirstPerson => _firstPerson,
-            ViewMode.ThirdPerson => _thirdPerson,
-            _ => null,
-        };
-
-        rig.SetCamera(_follower?.View);
-        rig.SetFirstPerson(view == ViewMode.FirstPerson, _settings.IsRiderHidden, _settings.IsImmersiveMode);
-        _follower?.Reset(rig);
-
-        _view = view;
-        _log.Msg($"View: {view}");
     }
 
     private static int ReadDirection(KeyCode positiveKey, KeyCode negativeKey) =>

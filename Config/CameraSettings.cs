@@ -16,7 +16,9 @@ internal sealed class CameraSettings
     public CameraSettings()
     {
         _category.SetFilePath(FilePath);
+
         _lastView = _category.CreateEntry("LastViewMode", ViewMode.Default);
+
         Load();
         Save();
 
