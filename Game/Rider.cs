@@ -12,18 +12,25 @@ internal sealed class Rider
     private const string HeadBoneName = "head_tip_BindJNT";
     private const string CenterBoneName = "cog_BindJNT";
 
-    private readonly BikeLocomotion _locomotion;
+    private readonly BikeLocomotion? _locomotion;
+    private readonly TogetherSpectating? _spectating;
     private readonly VehicleLights? _lights;
     private readonly Vector2 _gameLampShake;
     private readonly List<(Rigidbody Body, RigidbodyInterpolation Interpolation)> _smoothedBodies = new();
 
-    private Rider(Transform bike, Transform head, Transform center, BikeLocomotion locomotion)
+    private Rider(
+        Transform bike,
+        Transform head,
+        Transform center,
+        BikeLocomotion? locomotion,
+        TogetherSpectating? spectating)
     {
         Bike = bike;
         Head = head;
         Center = center;
         _locomotion = locomotion;
-        _lights = bike.GetComponentInChildren<VehicleLights>(true);
+        _spectating = spectating;
+        _lights = spectating is null ? bike.GetComponentInChildren<VehicleLights>(true) : null;
         _gameLampShake = _lights == null ? Vector2.zero : _lights.m_rotationShake;
     }
 
@@ -34,29 +41,25 @@ internal sealed class Rider
     public Transform? RagdollHead { get; private set; }
     public bool IsRagdolling { get; private set; }
 
+    public bool IsWatched => _spectating is not null;
     public bool IsAlive => Bike != null && Head != null && Center != null;
 
-    public static Rider? Find()
+    public static Rider? FindOwn()
     {
         var bike = GameObject.Find(BikeName);
         if (bike == null) return null;
 
         BikeLocomotion locomotion = bike.GetComponent<BikeLocomotion>();
-        SkinnedMeshRenderer? riderMesh = FindRiderMesh(bike.transform);
-        Transform? head = FindBone(riderMesh, HeadBoneName);
-        Transform? center = FindBone(riderMesh, CenterBoneName);
-        if (locomotion == null || riderMesh == null || head == null || center == null) return null;
-
-        riderMesh.updateWhenOffscreen = true;
-
-        return new Rider(bike.transform, head, center, locomotion);
+        return locomotion == null ? null : Create(bike.transform, locomotion, null);
     }
+
+    public static Rider? FindWatched(Transform bike, TogetherSpectating spectating) => Create(bike, null, spectating);
 
     public void Update(bool isRagdollSmoothed)
     {
         UpdateRagdoll();
 
-        if (isRagdollSmoothed && Ragdoll != null) SmoothRagdoll(Ragdoll);
+        if (isRagdollSmoothed && !IsWatched && Ragdoll != null) SmoothRagdoll(Ragdoll);
         else RestoreRagdollSmoothing();
     }
 
@@ -73,7 +76,8 @@ internal sealed class Rider
 
     private void UpdateRagdoll()
     {
-        IsRagdolling = _locomotion.prop_Boolean_2;
+        Transform? watchedRagdoll = _spectating?.WatchedRagdoll;
+        IsRagdolling = _locomotion != null ? _locomotion.prop_Boolean_2 : watchedRagdoll != null;
 
         if (!IsRagdolling)
         {
@@ -85,7 +89,7 @@ internal sealed class Rider
 
         ForgetRagdoll();
 
-        Ragdoll = FindRagdoll();
+        Ragdoll = watchedRagdoll != null ? watchedRagdoll : FindOwnRagdoll();
         RagdollHead = Ragdoll == null ? null : FindBone(FindRiderMesh(Ragdoll), HeadBoneName);
     }
 
@@ -117,10 +121,22 @@ internal sealed class Rider
         _smoothedBodies.Clear();
     }
 
-    private static Transform? FindRagdoll()
+    private static Transform? FindOwnRagdoll()
     {
         var ragdoll = GameObject.Find(RagdollName);
         return ragdoll == null ? null : ragdoll.transform;
+    }
+
+    private static Rider? Create(Transform bike, BikeLocomotion? locomotion, TogetherSpectating? spectating)
+    {
+        SkinnedMeshRenderer? riderMesh = FindRiderMesh(bike);
+        Transform? head = FindBone(riderMesh, HeadBoneName);
+        Transform? center = FindBone(riderMesh, CenterBoneName);
+        if (riderMesh == null || head == null || center == null) return null;
+
+        if (spectating is null) riderMesh.updateWhenOffscreen = true;
+
+        return new Rider(bike, head, center, locomotion, spectating);
     }
 
     private static SkinnedMeshRenderer? FindRiderMesh(Transform root)

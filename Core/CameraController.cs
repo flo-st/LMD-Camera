@@ -12,6 +12,7 @@ internal sealed class CameraController
 
     private readonly CameraSettings _settings;
     private readonly MelonLogger.Instance _log;
+    private readonly TogetherSpectating? _spectating;
 
     private GameCamera? _camera;
     private Rider? _rider;
@@ -27,6 +28,7 @@ internal sealed class CameraController
     {
         _settings = settings;
         _log = log;
+        _spectating = TogetherSpectating.Find();
         _view = settings.LastView;
     }
 
@@ -42,6 +44,14 @@ internal sealed class CameraController
 
     public void LateUpdate()
     {
+        _spectating?.Refresh();
+
+        if (_rider is not null && HasWatchedRiderChanged(_rider))
+        {
+            Release();
+            TryFindRider();
+        }
+
         if (_camera is null || _rider is null)
         {
             SearchRider();
@@ -77,10 +87,26 @@ internal sealed class CameraController
 
     private bool TryFindRider()
     {
-        _rider = Rider.Find();
+        _rider = FindFollowedRider();
         _camera = _rider is null ? null : GameCamera.Find();
         _isViewOutdated = true;
         return _camera is not null && _rider is not null;
+    }
+
+    private Rider? FindFollowedRider()
+    {
+        Transform? watchedBike = _spectating?.WatchedBike;
+        if (_spectating is null || watchedBike == null) return Rider.FindOwn();
+
+        return Rider.FindWatched(watchedBike, _spectating);
+    }
+
+    private bool HasWatchedRiderChanged(Rider rider)
+    {
+        if (_spectating is null) return false;
+
+        Transform? watchedBike = _spectating.WatchedBike;
+        return watchedBike == null ? rider.IsWatched : watchedBike != rider.Bike;
     }
 
     private void Release()
