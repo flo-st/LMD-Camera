@@ -12,6 +12,7 @@ _Optional, enable in config:_
 
 - Immersive ragdoll mode
 - Hide rider
+- Trick camera for third person
 - In-game camera adjustments
 
 ## Installation
@@ -36,7 +37,7 @@ _Optional, enable in config:_
 | Default View (original camera) | `2`         |
 | Third-Person View              | `3`         |
 
-Last used view is restored on next launch. Switching is disabled during crashes.
+Last used view is restored on next launch.
 
 ### In-Game Camera Adjustments
 
@@ -57,7 +58,7 @@ Adjustments are saved automatically.
 
 ## Configuration
 
-- Settings are in `UserData/LMD-Camera.cfg` and apply after restart
+- Settings are in `UserData/LMD-Camera.cfg`
 - Higher smoothing values follow faster, `0` disables smoothing completely
 - Hotkeys use Unity [KeyCode](https://docs.unity3d.com/ScriptReference/KeyCode.html) names
 
