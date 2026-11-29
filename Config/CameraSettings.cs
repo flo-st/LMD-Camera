@@ -17,9 +17,10 @@ internal sealed class CameraSettings
     {
         _category.SetFilePath(FilePath);
 
-        _lastView = _category.CreateEntry("LastViewMode", ViewMode.Default);
-
         Load();
+
+        _lastView = _category.CreateEntry("LastViewMode", ViewMode.Default, is_hidden: true);
+
         Save();
 
         foreach (MelonPreferences_Entry entry in _category.Entries)
@@ -29,19 +30,8 @@ internal sealed class CameraSettings
     }
 
     public bool AllowAdjustments { get; private set; }
-
     public bool IsRiderHidden { get; private set; }
     public bool IsImmersiveMode { get; private set; }
-    public CameraViewSettings FirstPerson { get; private set; }
-    public float FirstPersonRotationSmoothing { get; private set; }
-    public float FirstPersonHeadSmoothing { get; private set; }
-    public float FirstPersonTiltSmoothing { get; private set; }
-    public float FirstPersonRoll { get; private set; }
-    public float FirstPersonFlipCatchUp { get; private set; }
-
-    public CameraViewSettings ThirdPerson { get; private set; }
-    public float ThirdPersonHeadingSmoothing { get; private set; }
-    public float ThirdPersonVerticalSmoothing { get; private set; }
     public bool IsThirdPersonTrickMode { get; private set; }
 
     public KeyCode FirstPersonKey { get; private set; }
@@ -53,6 +43,17 @@ internal sealed class CameraSettings
     public KeyCode AdjustBackKey { get; private set; }
     public KeyCode AdjustPitchUpKey { get; private set; }
     public KeyCode AdjustPitchDownKey { get; private set; }
+
+    public CameraViewSettings FirstPerson { get; private set; }
+    public float FirstPersonRotationSmoothing { get; private set; }
+    public float FirstPersonHeadSmoothing { get; private set; }
+    public float FirstPersonTiltSmoothing { get; private set; }
+    public float FirstPersonRoll { get; private set; }
+    public float FirstPersonFlipCatchUp { get; private set; }
+
+    public CameraViewSettings ThirdPerson { get; private set; }
+    public float ThirdPersonHeadingSmoothing { get; private set; }
+    public float ThirdPersonVerticalSmoothing { get; private set; }
 
     public ViewMode LastView
     {
@@ -83,9 +84,20 @@ internal sealed class CameraSettings
     private void Load()
     {
         AllowAdjustments = Read("AllowKeyAdjustments", false);
-
         IsRiderHidden = Read("FirstPersonHideRider", false);
         IsImmersiveMode = Read("FirstPersonImmersiveMode", false);
+        IsThirdPersonTrickMode = Read("ThirdPersonTrickMode", false);
+
+        FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);
+        DefaultKey = Read("DefaultKey", KeyCode.Alpha2);
+        ThirdPersonKey = Read("ThirdPersonKey", KeyCode.Alpha3);
+        AdjustUpKey = Read("AdjustUpKey", KeyCode.UpArrow);
+        AdjustDownKey = Read("AdjustDownKey", KeyCode.DownArrow);
+        AdjustForwardKey = Read("AdjustForwardKey", KeyCode.LeftArrow);
+        AdjustBackKey = Read("AdjustBackKey", KeyCode.RightArrow);
+        AdjustPitchUpKey = Read("AdjustPitchUpKey", KeyCode.RightControl);
+        AdjustPitchDownKey = Read("AdjustPitchDownKey", KeyCode.RightShift);
+
         FirstPerson ??= new CameraViewSettings(_category, "FirstPerson",
             fieldOfView: 90, nearClipPlane: 0.05, forward: 0.08, height: -0.1, pitch: 30, stepMeters: 0.05);
         FirstPersonRotationSmoothing = (float) Read("FirstPersonRotationSmoothing", 10.0);
@@ -98,17 +110,6 @@ internal sealed class CameraSettings
             fieldOfView: 80, nearClipPlane: 0.3, forward: -3.3, height: 4.3, pitch: -16, stepMeters: 0.1);
         ThirdPersonHeadingSmoothing = (float) Read("ThirdPersonHeadingSmoothing", 3.0);
         ThirdPersonVerticalSmoothing = (float) Read("ThirdPersonVerticalSmoothing", 6.0);
-        IsThirdPersonTrickMode = Read("ThirdPersonTrickMode", false);
-
-        FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);
-        DefaultKey = Read("DefaultKey", KeyCode.Alpha2);
-        ThirdPersonKey = Read("ThirdPersonKey", KeyCode.Alpha3);
-        AdjustUpKey = Read("AdjustUpKey", KeyCode.UpArrow);
-        AdjustDownKey = Read("AdjustDownKey", KeyCode.DownArrow);
-        AdjustForwardKey = Read("AdjustForwardKey", KeyCode.LeftArrow);
-        AdjustBackKey = Read("AdjustBackKey", KeyCode.RightArrow);
-        AdjustPitchUpKey = Read("AdjustPitchUpKey", KeyCode.RightControl);
-        AdjustPitchDownKey = Read("AdjustPitchDownKey", KeyCode.RightShift);
     }
 
     private T Read<T>(string name, T defaultValue) =>

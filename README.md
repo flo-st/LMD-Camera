@@ -58,7 +58,7 @@ Adjustments are saved automatically.
 
 ## Configuration
 
-- Settings are in `UserData/LMD-Camera.cfg` and apply after restart
+- Settings are in `UserData/LMD-Camera.cfg`
 - Higher smoothing values follow faster, `0` disables smoothing completely
 - Hotkeys use Unity [KeyCode](https://docs.unity3d.com/ScriptReference/KeyCode.html) names
 
