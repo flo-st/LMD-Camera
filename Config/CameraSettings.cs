@@ -37,6 +37,7 @@ internal sealed class CameraSettings
     public KeyCode FirstPersonKey { get; private set; }
     public KeyCode DefaultKey { get; private set; }
     public KeyCode ThirdPersonKey { get; private set; }
+    public KeyCode HideHudKey { get; private set; }
     public KeyCode AdjustUpKey { get; private set; }
     public KeyCode AdjustDownKey { get; private set; }
     public KeyCode AdjustForwardKey { get; private set; }
@@ -91,6 +92,7 @@ internal sealed class CameraSettings
         FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);
         DefaultKey = Read("DefaultKey", KeyCode.Alpha2);
         ThirdPersonKey = Read("ThirdPersonKey", KeyCode.Alpha3);
+        HideHudKey = Read("HideHudKey", KeyCode.H);
         AdjustUpKey = Read("AdjustUpKey", KeyCode.UpArrow);
         AdjustDownKey = Read("AdjustDownKey", KeyCode.DownArrow);
         AdjustForwardKey = Read("AdjustForwardKey", KeyCode.LeftArrow);

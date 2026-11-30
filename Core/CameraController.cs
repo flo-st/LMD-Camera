@@ -13,14 +13,14 @@ internal sealed class CameraController
     private readonly CameraSettings _settings;
     private readonly MelonLogger.Instance _log;
     private readonly TogetherSpectating? _spectating;
+    private readonly Hud _hud = new();
 
     private GameCamera? _camera;
     private Rider? _rider;
     private FirstPersonCamera? _firstPerson;
     private ThirdPersonCamera? _thirdPerson;
     private ViewMode _view;
-    private bool _isViewOutdated;
-    private bool _isGameCameraOff;
+    private ViewMode? _shownView;
     private bool _isOnDrone;
     private float _nextSearchTime;
     private float _startTime;
@@ -35,11 +35,12 @@ internal sealed class CameraController
 
     public void Update()
     {
-        if (_settings.ReloadIfChanged()) _isViewOutdated = true;
+        if (_settings.ReloadIfChanged()) _shownView = null;
 
         if (!Input.anyKeyDown) return;
 
         HandleViewKeys();
+        HandleHudKey();
         if (_settings.AllowAdjustments) HandleAdjustmentKeys();
     }
 
@@ -90,7 +91,6 @@ internal sealed class CameraController
     {
         _rider = FindFollowedRider();
         _camera = _rider is null ? null : GameCamera.Find();
-        _isViewOutdated = true;
         return _camera is not null && _rider is not null;
     }
 
@@ -112,9 +112,8 @@ internal sealed class CameraController
 
     private void Release()
     {
-        _firstPerson?.Stop();
-        _firstPerson = null;
-        _thirdPerson = null;
+        StopFollowing();
+        _shownView = null;
 
         _camera?.SetView(null);
         _camera = null;
@@ -125,29 +124,35 @@ internal sealed class CameraController
 
     private void UpdateShownView(GameCamera camera, Rider rider)
     {
-        bool isGameCameraOff = camera.IsSwitchedOff;
+        ViewMode view = camera.IsSwitchedOff ? ViewMode.Default : _view;
         bool isOnDrone = rider.Drone != null;
-        if (!_isViewOutdated && isGameCameraOff == _isGameCameraOff && isOnDrone == _isOnDrone) return;
+        if (view == _shownView && isOnDrone == _isOnDrone) return;
 
-        _isViewOutdated = false;
-        _isGameCameraOff = isGameCameraOff;
+        _shownView = view;
         _isOnDrone = isOnDrone;
 
-        ShowView(isGameCameraOff ? ViewMode.Default : _view, camera, rider);
+        ShowView(view, camera, rider);
     }
 
     private void ShowView(ViewMode view, GameCamera camera, Rider rider)
     {
-        _firstPerson?.Stop();
-        _firstPerson = null;
-        _thirdPerson = null;
+        StopFollowing();
 
         camera.SetView(GetViewSettings(view));
+
+        _hud.Refresh();
 
         rider.SetLampShake(view == ViewMode.Default);
 
         if (view == ViewMode.FirstPerson) _firstPerson = new FirstPersonCamera(_settings, camera, rider);
         if (view == ViewMode.ThirdPerson) _thirdPerson = new ThirdPersonCamera(_settings, camera, rider);
+    }
+
+    private void StopFollowing()
+    {
+        _firstPerson?.Stop();
+        _firstPerson = null;
+        _thirdPerson = null;
     }
 
     private CameraViewSettings? GetViewSettings(ViewMode view) => view switch
@@ -164,9 +169,16 @@ internal sealed class CameraController
 
         _view = view.Value;
         _settings.LastView = _view;
-        _isViewOutdated = true;
 
         _log.Msg($"View: {_view}");
+    }
+
+    private void HandleHudKey()
+    {
+        if (!Input.GetKeyDown(_settings.HideHudKey)) return;
+
+        _hud.Toggle();
+        _log.Msg(_hud.IsHidden ? "HUD hidden" : "HUD shown");
     }
 
     private ViewMode? ReadRequestedView()

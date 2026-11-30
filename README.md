@@ -39,6 +39,10 @@ _Optional, enable in config:_
 
 Last used view is restored on next launch.
 
+### Hiding the HUD
+
+Press `H` to hide or show the HUD while riding.
+
 ### In-Game Camera Adjustments
 
 > [!NOTE]
