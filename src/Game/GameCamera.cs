@@ -61,7 +61,12 @@ internal sealed class GameCamera
         if (view is null && View is not null) RemoveCallbacks();
 
         View = view;
-        if (view is not null) return;
+
+        if (view is not null)
+        {
+            ApplyView();
+            return;
+        }
 
         _hasPose = false;
 

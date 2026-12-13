@@ -1,4 +1,5 @@
 using System.Reflection;
+using MelonLoader;
 using UnityEngine;
 
 namespace LmdCamera.Game;
@@ -37,7 +38,11 @@ internal sealed class TogetherSpectating
         Func<Transform?>? bike = FindGetter<Transform?>(type, "Bike");
         Func<Transform?>? ragdoll = FindGetter<Transform?>(type, "Ragdoll");
         Func<Transform?>? drone = FindGetter<Transform?>(type, "Drone");
-        if (isWatching is null || bike is null || ragdoll is null || drone is null) return null;
+        if (isWatching is null || bike is null || ragdoll is null || drone is null)
+        {
+            MelonLogger.Warning("LMD-Together version unsupported, spectating off");
+            return null;
+        }
 
         return new TogetherSpectating(isWatching, bike, ragdoll, drone);
     }

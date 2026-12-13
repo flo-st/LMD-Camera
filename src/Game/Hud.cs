@@ -22,7 +22,7 @@ internal sealed class Hud
         if (!IsHidden || _cover != null) return;
 
         var screen = Object.FindObjectOfType<PlayScreen>();
-        if (screen == null || screen.GetComponent<CanvasGroup>() != null) return;
+        if (screen == null) return;
 
         _cover = screen.gameObject.AddComponent<CanvasGroup>();
         _cover.alpha = 0f;

@@ -45,7 +45,7 @@ internal sealed class FirstPersonCamera
         else
         {
             _riderHiding = HideRider(rider.Bike);
-            _isRagdollHidden = settings.IsRiderHidden || settings.IsImmersiveMode;
+            _isRagdollHidden = settings.IsFirstPersonRiderHidden || settings.IsFirstPersonImmersiveMode;
         }
 
         ResetFollowing();
@@ -73,7 +73,7 @@ internal sealed class FirstPersonCamera
 
         Transform? ragdollHead = _rider.RagdollHead;
 
-        if (_settings.IsImmersiveMode && ragdollHead != null)
+        if (_settings.IsFirstPersonImmersiveMode && ragdollHead != null)
         {
             FollowRagdollHead(ragdollHead, deltaTime);
             return;
@@ -113,7 +113,7 @@ internal sealed class FirstPersonCamera
         _headOffset = Vector3.Lerp(_headOffset, headOffset, headFactor);
 
         Vector3 bikeUp = bike.up;
-        float flipCatchUp = GetFlipCatchUp(bikeUp, deltaTime);
+        float flipCatchUp = UpdateFlipCatchUp(bikeUp, deltaTime);
         float tiltFactor = Smoothing.GetFactor(_settings.FirstPersonTiltSmoothing * flipCatchUp, deltaTime);
         _bikeUp = Vector3.Slerp(_bikeUp, bikeUp, tiltFactor);
 
@@ -135,7 +135,7 @@ internal sealed class FirstPersonCamera
         return Quaternion.LookRotation(_forward, up) * Quaternion.Euler(_view.Pitch, 0f, 0f);
     }
 
-    private float GetFlipCatchUp(Vector3 bikeUp, float deltaTime)
+    private float UpdateFlipCatchUp(Vector3 bikeUp, float deltaTime)
     {
         if (deltaTime > 0f)
         {
@@ -145,6 +145,7 @@ internal sealed class FirstPersonCamera
         }
 
         _lastBikeUp = bikeUp;
+
         float fastSpin = MathF.Max(0f, _spinDegreesPerSecond / FastSpinDegreesPerSecond - 1f);
         return 1f + _settings.FirstPersonFlipCatchUp * fastSpin;
     }
@@ -180,7 +181,7 @@ internal sealed class FirstPersonCamera
     }
 
     private RendererHiding HideRider(Transform root) =>
-        _settings.IsRiderHidden ? RendererHiding.HideEverything(root) : RendererHiding.HideHead(root);
+        _settings.IsFirstPersonRiderHidden ? RendererHiding.HideEverything(root) : RendererHiding.HideHead(root);
 
     private void PrepareRender()
     {

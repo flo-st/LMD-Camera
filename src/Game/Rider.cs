@@ -1,3 +1,4 @@
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppMegagon.Downhill.Vehicle;
 using Il2CppMegagon.Downhill.Vehicle.Controller;
 using UnityEngine;
@@ -12,6 +13,7 @@ internal sealed class Rider
     private const string HeadBoneName = "head_tip_BindJNT";
     private const string CenterBoneName = "cog_BindJNT";
 
+    private readonly Transform _center;
     private readonly BikeLocomotion? _locomotion;
     private readonly TogetherSpectating? _spectating;
     private readonly VehicleLights? _lights;
@@ -27,7 +29,7 @@ internal sealed class Rider
     {
         Bike = bike;
         Head = head;
-        Center = center;
+        _center = center;
         _locomotion = locomotion;
         _spectating = spectating;
         _lights = spectating is null ? bike.GetComponentInChildren<VehicleLights>(true) : null;
@@ -36,7 +38,6 @@ internal sealed class Rider
 
     public Transform Bike { get; }
     public Transform Head { get; }
-    public Transform Center { get; }
     public Transform? Ragdoll { get; private set; }
     public Transform? RagdollHead { get; private set; }
     public bool IsRagdolling { get; private set; }
@@ -44,8 +45,8 @@ internal sealed class Rider
     public bool IsWatched => _spectating is not null;
     public Transform? Drone => _spectating?.WatchedDrone;
     public Transform FollowedTransform => Drone != null ? Drone : Bike;
-    public Vector3 FollowedCenter => Drone != null ? Drone.position : Center.position;
-    public bool IsAlive => Bike != null && Head != null && Center != null;
+    public Vector3 FollowedCenter => Drone != null ? Drone.position : _center.position;
+    public bool IsAlive => Bike != null && Head != null && _center != null;
 
     public static Rider? FindOwn()
     {
@@ -93,7 +94,8 @@ internal sealed class Rider
         ForgetRagdoll();
 
         Ragdoll = watchedRagdoll != null ? watchedRagdoll : FindOwnRagdoll();
-        RagdollHead = Ragdoll == null ? null : FindBone(FindRiderMesh(Ragdoll), HeadBoneName);
+        SkinnedMeshRenderer? ragdollMesh = Ragdoll == null ? null : FindRiderMesh(Ragdoll);
+        RagdollHead = ragdollMesh == null ? null : FindBone(ragdollMesh.bones, HeadBoneName);
     }
 
     private void ForgetRagdoll()
@@ -133,9 +135,12 @@ internal sealed class Rider
     private static Rider? Create(Transform bike, BikeLocomotion? locomotion, TogetherSpectating? spectating)
     {
         SkinnedMeshRenderer? riderMesh = FindRiderMesh(bike);
-        Transform? head = FindBone(riderMesh, HeadBoneName);
-        Transform? center = FindBone(riderMesh, CenterBoneName);
-        if (riderMesh == null || head == null || center == null) return null;
+        if (riderMesh == null) return null;
+
+        Il2CppReferenceArray<Transform> bones = riderMesh.bones;
+        Transform? head = FindBone(bones, HeadBoneName);
+        Transform? center = FindBone(bones, CenterBoneName);
+        if (head == null || center == null) return null;
 
         if (spectating is null) riderMesh.updateWhenOffscreen = true;
 
@@ -148,6 +153,6 @@ internal sealed class Rider
         return mesh == null ? null : mesh.GetComponent<SkinnedMeshRenderer>();
     }
 
-    private static Transform? FindBone(SkinnedMeshRenderer? mesh, string name) =>
-        mesh == null ? null : mesh.bones.FirstOrDefault(bone => bone != null && bone.name == name);
+    private static Transform? FindBone(Il2CppReferenceArray<Transform> bones, string name) =>
+        bones.FirstOrDefault(bone => bone != null && bone.name == name);
 }

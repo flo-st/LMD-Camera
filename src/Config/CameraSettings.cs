@@ -30,8 +30,8 @@ internal sealed class CameraSettings
     }
 
     public bool AllowAdjustments { get; private set; }
-    public bool IsRiderHidden { get; private set; }
-    public bool IsImmersiveMode { get; private set; }
+    public bool IsFirstPersonRiderHidden { get; private set; }
+    public bool IsFirstPersonImmersiveMode { get; private set; }
     public bool IsThirdPersonTrickMode { get; private set; }
 
     public KeyCode FirstPersonKey { get; private set; }
@@ -85,8 +85,8 @@ internal sealed class CameraSettings
     private void Load()
     {
         AllowAdjustments = Read("AllowKeyAdjustments", false);
-        IsRiderHidden = Read("FirstPersonHideRider", false);
-        IsImmersiveMode = Read("FirstPersonImmersiveMode", false);
+        IsFirstPersonRiderHidden = Read("FirstPersonHideRider", false);
+        IsFirstPersonImmersiveMode = Read("FirstPersonImmersiveMode", false);
         IsThirdPersonTrickMode = Read("ThirdPersonTrickMode", false);
 
         FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);

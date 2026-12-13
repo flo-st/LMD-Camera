@@ -118,7 +118,7 @@ internal sealed class RendererHiding
 
         foreach (SkinnedMeshRenderer mesh in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            if (mesh.bones.Any(bone => bone is { name: NeckBoneName }))
+            if (mesh.bones.Any(bone => bone != null && bone.name == NeckBoneName))
             {
                 _copies.Add((CreateHeadlessCopy(mesh, collapsePoints), mesh, mesh.gameObject));
             }
@@ -136,7 +136,7 @@ internal sealed class RendererHiding
     private SkinnedMeshRenderer CreateHeadlessCopy(SkinnedMeshRenderer source, Dictionary<IntPtr, Transform> points)
     {
         Il2CppReferenceArray<Transform> bones = source.bones;
-        Vector3[] bindPositions = GetBindPositions(source.sharedMesh, bones.Length);
+        Vector3[] bindPositions = GetBindPositions(source.sharedMesh);
         bool[] isVisible = GetVisibleBones(bones);
         var copyBones = new Il2CppReferenceArray<Transform>(bones.Length);
 
@@ -212,12 +212,12 @@ internal sealed class RendererHiding
         return closest;
     }
 
-    private static Vector3[] GetBindPositions(Mesh mesh, int boneCount)
+    private static Vector3[] GetBindPositions(Mesh mesh)
     {
         Il2CppStructArray<Matrix4x4> bindPoses = mesh.bindposes;
-        var positions = new Vector3[boneCount];
+        var positions = new Vector3[bindPoses.Length];
 
-        for (var i = 0; i < boneCount && i < bindPoses.Length; i++)
+        for (var i = 0; i < positions.Length; i++)
         {
             positions[i] = bindPoses[i].inverse.MultiplyPoint3x4(Vector3.zero);
         }
@@ -231,7 +231,7 @@ internal sealed class RendererHiding
 
         while (current != null && current != root)
         {
-            if (current.name.StartsWith(CosmeticPrefix)) return true;
+            if (current.name.StartsWith(CosmeticPrefix, StringComparison.Ordinal)) return true;
 
             current = current.parent;
         }

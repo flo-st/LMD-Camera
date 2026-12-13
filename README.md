@@ -1,6 +1,6 @@
 # LMD-Camera
 
-Camera mod for Lonely Mountains: Downhill that adds first- and third-person views.
+A camera mod for Lonely Mountains: Downhill that adds first- and third-person views.
 
 ## Features
 
@@ -17,37 +17,32 @@ _Optional, enable in config:_
 
 ## Installation
 
-1. Set up [MelonLoader](https://github.com/LavaGang/MelonLoader) for Lonely Mountains: Downhill
+1. Download `MelonLoader.x64.zip` from the latest [MelonLoader release](https://github.com/LavaGang/MelonLoader/releases) and extract it into your game folder, so `version.dll` and the `MelonLoader` folder sit next to `LMD_Win_x64.exe`
 
 > [!NOTE]
 >
-> If installer fails, download latest `MelonLoader.x64.zip` from [MelonLoader releases](https://github.com/LavaGang/MelonLoader/releases) and extract it into your game folder.
+> There's also a [MelonLoader installer](https://github.com/LavaGang/MelonLoader) that does this for you, but it may not work. If it fails, use the zip.
 
-2. Download latest release from [Releases](https://github.com/flo-st/LMD-Camera/releases)
-3. Place `.dll` in your game's `Mods` folder
-4. Launch game
+2. Download the latest [LMD-Camera release](https://github.com/flo-st/LMD-Camera/releases)
+3. Place the `.dll` in your game's `Mods` folder
+4. Launch the game
 
 ## Usage
-
-### Switching Camera Modes
 
 | Action                         | Default Key |
 | ------------------------------ | ----------- |
 | First-Person View              | `1`         |
 | Default View (original camera) | `2`         |
 | Third-Person View              | `3`         |
+| Hide/Show HUD                  | `H`         |
 
-Last used view is restored on next launch.
-
-### Hiding the HUD
-
-Press `H` to hide or show the HUD while riding.
+The last used view is restored on the next launch.
 
 ### In-Game Camera Adjustments
 
 > [!NOTE]
 >
-> Disabled by default. Set `AllowKeyAdjustments = true` in config to enable.
+> Disabled by default. Set `AllowKeyAdjustments = true` in the config to enable.
 
 When enabled, use these keys in first- or third-person view:
 
@@ -68,11 +63,11 @@ Adjustments are saved automatically.
 
 ## Building
 
-1. Install [.NET SDK](https://dotnet.microsoft.com/download) (6.0 or newer)
-2. Set up MelonLoader and launch game once to generate its assemblies
-3. Run `dotnet build` in project folder
+1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (6.0 or newer)
+2. Set up MelonLoader and launch the game once to generate its assemblies
+3. Run `dotnet build` in the project folder
 
-Built `.dll` is copied to your game's `Mods` folder automatically.
+The built `.dll` is copied to your game's `Mods` folder automatically.
 
 > [!NOTE]
 >
