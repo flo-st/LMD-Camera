@@ -5,20 +5,18 @@ namespace LmdCamera.Game;
 
 internal sealed class TogetherSpectating
 {
-    private const string TypeName = "LmdTogether.Spectating, LMD-Together";
-    private const string VersionName = "Version";
-    private const int SupportedVersion = 1;
+    private const string TypeName = "LmdTogether.Core.Spectating, LMD-Together";
 
     private readonly Func<bool> _isWatching;
     private readonly Func<Transform?> _bike;
     private readonly Func<Transform?> _ragdoll;
-    private readonly Func<Transform?>? _drone;
+    private readonly Func<Transform?> _drone;
 
     private TogetherSpectating(
         Func<bool> isWatching,
         Func<Transform?> bike,
         Func<Transform?> ragdoll,
-        Func<Transform?>? drone)
+        Func<Transform?> drone)
     {
         _isWatching = isWatching;
         _bike = bike;
@@ -32,24 +30,16 @@ internal sealed class TogetherSpectating
 
     public static TogetherSpectating? Find()
     {
-        try
-        {
-            Type? type = Type.GetType(TypeName);
-            FieldInfo? version = type?.GetField(VersionName, BindingFlags.Public | BindingFlags.Static);
-            if (type is null || version is not { IsLiteral: true }) return null;
-            if (version.GetRawConstantValue() is not SupportedVersion) return null;
+        var type = Type.GetType(TypeName);
+        if (type is null) return null;
 
-            Func<bool>? isWatching = FindGetter<bool>(type, "IsWatching");
-            Func<Transform?>? bike = FindGetter<Transform?>(type, "Bike");
-            Func<Transform?>? ragdoll = FindGetter<Transform?>(type, "Ragdoll");
-            if (isWatching is null || bike is null || ragdoll is null) return null;
+        Func<bool>? isWatching = FindGetter<bool>(type, "IsWatching");
+        Func<Transform?>? bike = FindGetter<Transform?>(type, "Bike");
+        Func<Transform?>? ragdoll = FindGetter<Transform?>(type, "Ragdoll");
+        Func<Transform?>? drone = FindGetter<Transform?>(type, "Drone");
+        if (isWatching is null || bike is null || ragdoll is null || drone is null) return null;
 
-            return new TogetherSpectating(isWatching, bike, ragdoll, FindGetter<Transform?>(type, "Drone"));
-        }
-        catch (Exception)
-        {
-            return null;
-        }
+        return new TogetherSpectating(isWatching, bike, ragdoll, drone);
     }
 
     public void Refresh()
@@ -57,7 +47,7 @@ internal sealed class TogetherSpectating
         bool isWatching = _isWatching();
         WatchedBike = isWatching ? _bike() : null;
         WatchedRagdoll = isWatching ? _ragdoll() : null;
-        WatchedDrone = isWatching && _drone is not null ? _drone() : null;
+        WatchedDrone = isWatching ? _drone() : null;
     }
 
     private static Func<T>? FindGetter<T>(Type type, string name)
