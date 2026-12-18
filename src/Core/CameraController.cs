@@ -41,7 +41,7 @@ internal sealed class CameraController
 
         HandleViewKeys();
         HandleHudKey();
-        if (_settings.AllowAdjustments) HandleAdjustmentKeys();
+        if (_settings.HasCameraAdjustments) HandleAdjustmentKeys();
     }
 
     public void LateUpdate()

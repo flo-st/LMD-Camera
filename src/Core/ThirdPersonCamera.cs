@@ -97,7 +97,7 @@ internal sealed class ThirdPersonCamera
     {
         if (!TryGetHeading(followed, out Vector3 heading)) return;
 
-        if (_settings.IsThirdPersonTrickMode) heading = GetTravelHeading(heading);
+        if (_settings.HasThirdPersonTrickCamera) heading = GetTravelHeading(heading);
 
         float headingFactor = Smoothing.GetFactor(_settings.ThirdPersonHeadingSmoothing, deltaTime);
         _heading = Vector3.Slerp(_heading, heading, headingFactor);
