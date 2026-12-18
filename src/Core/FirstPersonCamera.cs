@@ -45,7 +45,7 @@ internal sealed class FirstPersonCamera
         else
         {
             _riderHiding = HideRider(rider.Bike);
-            _isRagdollHidden = settings.IsFirstPersonRiderHidden || settings.IsFirstPersonImmersiveMode;
+            _isRagdollHidden = settings.HasFirstPersonRiderHiding || settings.HasFirstPersonCrashes;
         }
 
         ResetFollowing();
@@ -73,7 +73,7 @@ internal sealed class FirstPersonCamera
 
         Transform? ragdollHead = _rider.RagdollHead;
 
-        if (_settings.IsFirstPersonImmersiveMode && ragdollHead != null)
+        if (_settings.HasFirstPersonCrashes && ragdollHead != null)
         {
             FollowRagdollHead(ragdollHead, deltaTime);
             return;
@@ -181,7 +181,7 @@ internal sealed class FirstPersonCamera
     }
 
     private RendererHiding HideRider(Transform root) =>
-        _settings.IsFirstPersonRiderHidden ? RendererHiding.HideEverything(root) : RendererHiding.HideHead(root);
+        _settings.HasFirstPersonRiderHiding ? RendererHiding.HideEverything(root) : RendererHiding.HideHead(root);
 
     private void PrepareRender()
     {

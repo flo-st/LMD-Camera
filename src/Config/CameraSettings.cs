@@ -29,15 +29,17 @@ internal sealed class CameraSettings
         }
     }
 
-    public bool AllowAdjustments { get; private set; }
-    public bool IsFirstPersonRiderHidden { get; private set; }
-    public bool IsFirstPersonImmersiveMode { get; private set; }
-    public bool IsThirdPersonTrickMode { get; private set; }
+    public bool IsEnabled { get; private set; }
+    public bool HasHudHiding { get; private set; }
 
+    public bool HasFirstPersonRiderHiding { get; private set; }
+    public bool HasFirstPersonCrashes { get; private set; }
+    public bool HasThirdPersonTrickCamera { get; private set; }
     public KeyCode FirstPersonKey { get; private set; }
     public KeyCode DefaultKey { get; private set; }
     public KeyCode ThirdPersonKey { get; private set; }
-    public KeyCode HideHudKey { get; private set; }
+
+    public bool HasCameraAdjustments { get; private set; }
     public KeyCode AdjustUpKey { get; private set; }
     public KeyCode AdjustDownKey { get; private set; }
     public KeyCode AdjustForwardKey { get; private set; }
@@ -84,15 +86,23 @@ internal sealed class CameraSettings
     [MemberNotNull(nameof(FirstPerson), nameof(ThirdPerson))]
     private void Load()
     {
-        AllowAdjustments = Read("AllowKeyAdjustments", false);
-        IsFirstPersonRiderHidden = Read("FirstPersonHideRider", false);
-        IsFirstPersonImmersiveMode = Read("FirstPersonImmersiveMode", false);
-        IsThirdPersonTrickMode = Read("ThirdPersonTrickMode", false);
+        IsEnabled = Read("Enabled", true);
+        HasHudHiding = Read("HudHiding", false);
+
+        HasFirstPersonRiderHiding = Read("FirstPersonRiderHiding", false);
+        HasFirstPersonCrashes = Read("FirstPersonCrashes", true);
+        HasThirdPersonTrickCamera = Read("ThirdPersonTrickCamera", false);
+
+        FirstPerson ??= new CameraViewSettings(_category, "FirstPerson",
+            fieldOfView: 90, nearClipPlane: 0.05, forward: 0.08, height: -0.1, pitch: 30, stepMeters: 0.05);
+        ThirdPerson ??= new CameraViewSettings(_category, "ThirdPerson",
+            fieldOfView: 80, nearClipPlane: 0.3, forward: -3.3, height: 4.3, pitch: -16, stepMeters: 0.1);
 
         FirstPersonKey = Read("FirstPersonKey", KeyCode.Alpha1);
         DefaultKey = Read("DefaultKey", KeyCode.Alpha2);
         ThirdPersonKey = Read("ThirdPersonKey", KeyCode.Alpha3);
-        HideHudKey = Read("HideHudKey", KeyCode.H);
+
+        HasCameraAdjustments = Read("CameraAdjustments", false);
         AdjustUpKey = Read("AdjustUpKey", KeyCode.UpArrow);
         AdjustDownKey = Read("AdjustDownKey", KeyCode.DownArrow);
         AdjustForwardKey = Read("AdjustForwardKey", KeyCode.LeftArrow);
@@ -100,16 +110,12 @@ internal sealed class CameraSettings
         AdjustPitchUpKey = Read("AdjustPitchUpKey", KeyCode.RightControl);
         AdjustPitchDownKey = Read("AdjustPitchDownKey", KeyCode.RightShift);
 
-        FirstPerson ??= new CameraViewSettings(_category, "FirstPerson",
-            fieldOfView: 90, nearClipPlane: 0.05, forward: 0.08, height: -0.1, pitch: 30, stepMeters: 0.05);
         FirstPersonRotationSmoothing = (float) Read("FirstPersonRotationSmoothing", 10.0);
         FirstPersonHeadSmoothing = (float) Read("FirstPersonHeadSmoothing", 12.0);
         FirstPersonTiltSmoothing = (float) Read("FirstPersonTiltSmoothing", 10.0);
         FirstPersonRoll = (float) Read("FirstPersonRoll", 0.2);
         FirstPersonFlipCatchUp = (float) Read("FirstPersonFlipCatchUp", 1.5);
 
-        ThirdPerson ??= new CameraViewSettings(_category, "ThirdPerson",
-            fieldOfView: 80, nearClipPlane: 0.3, forward: -3.3, height: 4.3, pitch: -16, stepMeters: 0.1);
         ThirdPersonHeadingSmoothing = (float) Read("ThirdPersonHeadingSmoothing", 3.0);
         ThirdPersonVerticalSmoothing = (float) Read("ThirdPersonVerticalSmoothing", 6.0);
     }

@@ -37,15 +37,20 @@ internal sealed class CameraController
     {
         if (_settings.ReloadIfChanged()) _shownView = null;
 
-        if (!Input.anyKeyDown) return;
+        if (!_settings.IsEnabled || !Input.anyKeyDown) return;
 
         HandleViewKeys();
-        HandleHudKey();
-        if (_settings.AllowAdjustments) HandleAdjustmentKeys();
+        if (_settings.HasCameraAdjustments) HandleAdjustmentKeys();
     }
 
     public void LateUpdate()
     {
+        if (!_settings.IsEnabled)
+        {
+            Disable();
+            return;
+        }
+
         _spectating?.Refresh();
 
         if (_rider is not null && HasWatchedRiderChanged(_rider))
@@ -81,6 +86,13 @@ internal sealed class CameraController
         _thirdPerson?.Follow(deltaTime);
     }
 
+    private void Disable()
+    {
+        if (_camera is not null || _rider is not null) Release();
+
+        _hud.SetHidden(false);
+    }
+
     private void SearchRider()
     {
         float time = Time.unscaledTime;
@@ -92,7 +104,7 @@ internal sealed class CameraController
         (_rider, _camera) = found;
         _viewStartTime = time + RiderSettleSeconds;
 
-        _hud.Refresh();
+        _hud.SetHidden(_settings.HasHudHiding);
     }
 
     private (Rider Rider, GameCamera Camera)? FindRiderAndCamera()
@@ -148,7 +160,7 @@ internal sealed class CameraController
 
         camera.SetView(GetViewSettings(view));
 
-        _hud.Refresh();
+        _hud.SetHidden(_settings.HasHudHiding);
 
         rider.SetLampShake(view == ViewMode.Default);
 
@@ -188,14 +200,6 @@ internal sealed class CameraController
         if (Input.GetKeyDown(_settings.ThirdPersonKey)) return ViewMode.ThirdPerson;
 
         return null;
-    }
-
-    private void HandleHudKey()
-    {
-        if (!Input.GetKeyDown(_settings.HideHudKey)) return;
-
-        _hud.Toggle();
-        _log.Msg(_hud.IsHidden ? "HUD hidden" : "HUD shown");
     }
 
     private void HandleAdjustmentKeys()

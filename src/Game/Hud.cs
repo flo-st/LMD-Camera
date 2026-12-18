@@ -8,18 +8,15 @@ internal sealed class Hud
 {
     private CanvasGroup? _cover;
 
-    public bool IsHidden { get; private set; }
-
-    public void Toggle()
+    public void SetHidden(bool isHidden)
     {
-        IsHidden = !IsHidden;
-        if (IsHidden) Refresh();
-        else RemoveCover();
-    }
+        if (!isHidden)
+        {
+            RemoveCover();
+            return;
+        }
 
-    public void Refresh()
-    {
-        if (!IsHidden || _cover != null) return;
+        if (_cover != null) return;
 
         var screen = Object.FindObjectOfType<PlayScreen>();
         if (screen == null) return;
