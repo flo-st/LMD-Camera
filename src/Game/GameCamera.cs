@@ -16,7 +16,6 @@ internal sealed class GameCamera
     private readonly Transform _transform;
     private readonly Camera.CameraCallback? _beforeRender;
     private readonly Camera.CameraCallback? _afterRender;
-    private readonly Action _applyView;
 
     private Vector3 _position;
     private Quaternion _rotation;
@@ -33,7 +32,6 @@ internal sealed class GameCamera
         _transform = camera.transform;
         _beforeRender = DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(PlaceBeforeRender));
         _afterRender = DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(RestoreAfterRender));
-        _applyView = ApplyView;
     }
 
     private static event Action? PlayCameraUpdated;
@@ -63,7 +61,12 @@ internal sealed class GameCamera
         if (view is null && View is not null) RemoveCallbacks();
 
         View = view;
-        if (view is not null) return;
+
+        if (view is not null)
+        {
+            ApplyView();
+            return;
+        }
 
         _hasPose = false;
 
@@ -81,7 +84,7 @@ internal sealed class GameCamera
 
     private void AddCallbacks()
     {
-        PlayCameraUpdated += _applyView;
+        PlayCameraUpdated += ApplyView;
 
         Camera.onPreCull = Il2CppSystem.Delegate.Combine(Camera.onPreCull, _beforeRender)
             .Cast<Camera.CameraCallback>();
@@ -91,7 +94,7 @@ internal sealed class GameCamera
 
     private void RemoveCallbacks()
     {
-        PlayCameraUpdated -= _applyView;
+        PlayCameraUpdated -= ApplyView;
 
         Camera.onPreCull = Il2CppSystem.Delegate.Remove(Camera.onPreCull, _beforeRender)
             ?.Cast<Camera.CameraCallback>();

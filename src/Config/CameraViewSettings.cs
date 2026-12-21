@@ -1,10 +1,13 @@
 using MelonLoader;
+using MelonLoader.Preferences;
 
 namespace LmdCamera.Config;
 
 internal sealed class CameraViewSettings
 {
     private const double PitchStepDegrees = 2;
+
+    private static readonly ValueRange<double> FieldOfViewRange = new(60, 120);
 
     private readonly double _stepMeters;
     private readonly MelonPreferences_Entry<double> _fieldOfView;
@@ -24,7 +27,7 @@ internal sealed class CameraViewSettings
         double stepMeters)
     {
         _stepMeters = stepMeters;
-        _fieldOfView = category.CreateEntry($"{prefix}FOV", fieldOfView);
+        _fieldOfView = category.CreateEntry($"{prefix}FOV", fieldOfView, validator: FieldOfViewRange);
         _nearClipPlane = category.CreateEntry($"{prefix}NearClip", nearClipPlane);
         _forward = category.CreateEntry($"{prefix}Forward", forward);
         _height = category.CreateEntry($"{prefix}Height", height);

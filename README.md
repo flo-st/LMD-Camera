@@ -1,79 +1,68 @@
 # LMD-Camera
 
-Camera mod for Lonely Mountains: Downhill that adds first- and third-person views.
+A camera mod for Lonely Mountains: Downhill that adds first- and third-person views.
+
+<p>
+  <img src="docs/first-person.jpg" alt="First-person view" width="49%">
+  <img src="docs/third-person.jpg" alt="Third-person view" width="49%">
+</p>
 
 ## Features
 
 - First-person view
 - Third-person view
-- Customizable settings
 
-_Optional, enable in config:_
+_Optional, toggle in config:_
 
-- Immersive ragdoll mode
-- Hide rider
-- Trick camera for third person
-- In-game camera adjustments
+- First-person crashes
+- HUD hiding
+- First-person rider hiding
+- Third-person trick camera
+- Camera adjustments
 
 ## Installation
 
-1. Set up [MelonLoader](https://github.com/LavaGang/MelonLoader) for Lonely Mountains: Downhill
-
-> [!NOTE]
->
-> If installer fails, download latest `MelonLoader.x64.zip` from [MelonLoader releases](https://github.com/LavaGang/MelonLoader/releases) and extract it into your game folder.
-
-2. Download latest release from [Releases](https://github.com/flo-st/LMD-Camera/releases)
-3. Place `.dll` in your game's `Mods` folder
-4. Launch game
+1. Extract the contents of `MelonLoader.x64.zip` from the latest [MelonLoader release](https://github.com/LavaGang/MelonLoader/releases) into your game folder
+2. On Linux, add `WINEDLLOVERRIDES="winhttp=n,b" %command%` to the game's Steam launch options
+3. Download the latest [LMD-Camera release](https://github.com/flo-st/LMD-Camera/releases)
+4. Place `LMD-Camera.dll` in your game's `Mods` folder
+5. Launch the game
 
 ## Usage
 
-### Switching Camera Modes
+### Views
 
-| Action                         | Default Key |
-| ------------------------------ | ----------- |
-| First-Person View              | `1`         |
-| Default View (original camera) | `2`         |
-| Third-Person View              | `3`         |
+The last used view is restored on the next launch.
 
-Last used view is restored on next launch.
+| Action                         | Key |
+| ------------------------------ | --- |
+| First-person view              | `1` |
+| Default view (original camera) | `2` |
+| Third-person view              | `3` |
 
-### In-Game Camera Adjustments
+### Camera Adjustments
 
-> [!NOTE]
->
-> Disabled by default. Set `AllowKeyAdjustments = true` in config to enable.
+Enable `CameraAdjustments` in the config. Changes are saved automatically.
 
-When enabled, use these keys in first- or third-person view:
-
-| Action                   | Default Key   |
-| ------------------------ | ------------- |
-| Move camera up/down      | `↑/↓ Arrow`   |
-| Move camera forward/back | `←/→ Arrow`   |
-| Tilt camera down         | `Right Shift` |
-| Tilt camera up           | `Right Ctrl`  |
-
-Adjustments are saved automatically.
+| Action                     | Key                          |
+| -------------------------- | ---------------------------- |
+| Move camera up / down      | `↑` / `↓`                    |
+| Move camera forward / back | `←` / `→`                    |
+| Tilt camera up / down      | `Right Ctrl` / `Right Shift` |
 
 ## Configuration
 
 - Settings are in `UserData/LMD-Camera.cfg`
-- Higher smoothing values follow faster, `0` disables smoothing completely
-- Hotkeys use Unity [KeyCode](https://docs.unity3d.com/ScriptReference/KeyCode.html) names
+- Higher smoothing values make the camera follow faster, `0` turns smoothing off
+- Hotkeys use Unity [KeyCode](https://docs.unity3d.com/ScriptReference/KeyCode.html#fields) names
 
 ## Building
 
-1. Install [.NET SDK](https://dotnet.microsoft.com/download) (6.0 or newer)
-2. Set up MelonLoader and launch game once to generate its assemblies
-3. Run `dotnet build` in project folder
+1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (6.0 or newer)
+2. Set up MelonLoader and launch the game once
+3. Run `dotnet build -c Release` to build the mod into your `Mods` folder
 
-Built `.dll` is copied to your game's `Mods` folder automatically.
-
-> [!NOTE]
->
-> Expected game location: `..\..\SteamLibrary\steamapps\common\Lonely Mountains - Downhill`\
-> Installed elsewhere? Build with `dotnet build -p:GameDir="<game folder path>"`
+If the game isn't in `..\..\SteamLibrary\steamapps\common\Lonely Mountains - Downhill`, add `-p:GameDir="<game folder>"`.
 
 ---
 

@@ -12,9 +12,9 @@ internal sealed class ThirdPersonCamera
     private const float UprightMinUpY = 0.9f;
     private const float SpinCenterSmoothing = 1f;
     private const float RagdollSwitchSmoothing = 4f;
-    private const float TrickMinSpeed = 1f;
-    private const float TrickFullSpeed = 4f;
-    private const float TeleportSpeed = 60f;
+    private const float TrickMinMetersPerSecond = 1f;
+    private const float TrickFullMetersPerSecond = 4f;
+    private const float TeleportMetersPerSecond = 60f;
     private const float VelocitySmoothing = 8f;
 
     private readonly CameraSettings _settings;
@@ -53,19 +53,10 @@ internal sealed class ThirdPersonCamera
 
         UpdateVelocity(followedPosition, deltaTime);
 
-        if (!isRagdolling && TryGetHeading(followed, out Vector3 heading))
+        if (!isRagdolling)
         {
-            if (_settings.IsThirdPersonTrickMode) heading = GetTravelHeading(heading);
-
-            float headingFactor = Smoothing.GetFactor(_settings.ThirdPersonHeadingSmoothing, deltaTime);
-            _heading = Vector3.Slerp(_heading, heading, headingFactor);
-        }
-
-        if (!isRagdolling && followed.up.y > UprightMinUpY)
-        {
-            Vector3 center = followed.InverseTransformPoint(_rider.FollowedCenter);
-            float centerFactor = Smoothing.GetFactor(SpinCenterSmoothing, deltaTime);
-            _localSpinCenter = Vector3.Lerp(_localSpinCenter, center, centerFactor);
+            UpdateHeading(followed, deltaTime);
+            UpdateSpinCenter(followed, deltaTime);
         }
 
         Vector3 spinCenter = followed.TransformPoint(_localSpinCenter) - Vector3.up * _localSpinCenter.y;
@@ -73,9 +64,7 @@ internal sealed class ThirdPersonCamera
         _ragdollBlend = Mathf.Lerp(_ragdollBlend, isRagdolling ? 1f : 0f, ragdollFactor);
         var target = Vector3.Lerp(spinCenter, followedPosition, _ragdollBlend);
 
-        float verticalLag = (target.y - _focusHeight) / SoftVerticalLagMeters;
-        float verticalSmoothing = _settings.ThirdPersonVerticalSmoothing * (1f + verticalLag * verticalLag);
-        _focusHeight = Mathf.Lerp(_focusHeight, target.y, Smoothing.GetFactor(verticalSmoothing, deltaTime));
+        UpdateFocusHeight(target.y, deltaTime);
 
         Vector3 offset = Vector3.up * _view.Height + _heading * _view.Forward;
         Vector3 lookDirection = Vector3.up * LookHeightMeters - offset;
@@ -95,7 +84,7 @@ internal sealed class ThirdPersonCamera
 
         var velocity = new Vector3(moved.x, 0f, moved.z) / deltaTime;
 
-        if (velocity.sqrMagnitude > TeleportSpeed * TeleportSpeed)
+        if (velocity.sqrMagnitude > TeleportMetersPerSecond * TeleportMetersPerSecond)
         {
             _velocity = Vector3.zero;
             return;
@@ -104,15 +93,41 @@ internal sealed class ThirdPersonCamera
         _velocity = Vector3.Lerp(_velocity, velocity, Smoothing.GetFactor(VelocitySmoothing, deltaTime));
     }
 
+    private void UpdateHeading(Transform followed, float deltaTime)
+    {
+        if (!TryGetHeading(followed, out Vector3 heading)) return;
+
+        if (_settings.HasThirdPersonTrickCamera) heading = GetTravelHeading(heading);
+
+        float headingFactor = Smoothing.GetFactor(_settings.ThirdPersonHeadingSmoothing, deltaTime);
+        _heading = Vector3.Slerp(_heading, heading, headingFactor);
+    }
+
     private Vector3 GetTravelHeading(Vector3 bikeHeading)
     {
         float speed = _velocity.magnitude;
-        if (speed < TrickMinSpeed) return bikeHeading;
+        if (speed < TrickMinMetersPerSecond) return bikeHeading;
 
-        float travelWeight = Mathf.InverseLerp(TrickMinSpeed, TrickFullSpeed, speed);
+        float travelWeight = Mathf.InverseLerp(TrickMinMetersPerSecond, TrickFullMetersPerSecond, speed);
         Vector3 heading = Vector3.Slerp(bikeHeading, _velocity / speed, travelWeight);
         heading.y = 0f;
         return heading.sqrMagnitude < MinLengthSquared ? bikeHeading : heading.normalized;
+    }
+
+    private void UpdateSpinCenter(Transform followed, float deltaTime)
+    {
+        if (followed.up.y <= UprightMinUpY) return;
+
+        Vector3 center = followed.InverseTransformPoint(_rider.FollowedCenter);
+        float centerFactor = Smoothing.GetFactor(SpinCenterSmoothing, deltaTime);
+        _localSpinCenter = Vector3.Lerp(_localSpinCenter, center, centerFactor);
+    }
+
+    private void UpdateFocusHeight(float targetHeight, float deltaTime)
+    {
+        float verticalLag = (targetHeight - _focusHeight) / SoftVerticalLagMeters;
+        float verticalSmoothing = _settings.ThirdPersonVerticalSmoothing * (1f + verticalLag * verticalLag);
+        _focusHeight = Mathf.Lerp(_focusHeight, targetHeight, Smoothing.GetFactor(verticalSmoothing, deltaTime));
     }
 
     private static bool TryGetHeading(Transform followed, out Vector3 heading)
