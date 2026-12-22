@@ -14,8 +14,8 @@ A camera mod for Lonely Mountains: Downhill that adds first- and third-person vi
 
 _Optional, toggle in config:_
 
-- First-person crashes
 - HUD hiding
+- First-person crashes
 - First-person rider hiding
 - Third-person trick camera
 - Camera adjustments

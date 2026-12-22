@@ -6,7 +6,10 @@ namespace LmdCamera.Game;
 
 internal sealed class Hud
 {
+    private const float SearchIntervalSeconds = 0.5f;
+
     private CanvasGroup? _cover;
+    private float _nextSearchTime;
 
     public void SetHidden(bool isHidden)
     {
@@ -18,6 +21,10 @@ internal sealed class Hud
 
         if (_cover != null) return;
 
+        float time = Time.unscaledTime;
+        if (time < _nextSearchTime) return;
+
+        _nextSearchTime = time + SearchIntervalSeconds;
         var screen = Object.FindObjectOfType<PlayScreen>();
         if (screen == null) return;
 

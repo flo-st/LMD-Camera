@@ -74,6 +74,8 @@ internal sealed class CameraController
             return;
         }
 
+        _hud.SetHidden(_settings.HasHudHiding);
+
         if (Time.unscaledTime < _viewStartTime) return;
 
         _rider.Update(isRagdollSmoothed: _camera.View is not null);
@@ -103,8 +105,6 @@ internal sealed class CameraController
 
         (_rider, _camera) = found;
         _viewStartTime = time + RiderSettleSeconds;
-
-        _hud.SetHidden(_settings.HasHudHiding);
     }
 
     private (Rider Rider, GameCamera Camera)? FindRiderAndCamera()
@@ -159,8 +159,6 @@ internal sealed class CameraController
         StopFollowing();
 
         camera.SetView(GetViewSettings(view));
-
-        _hud.SetHidden(_settings.HasHudHiding);
 
         rider.SetLampShake(view == ViewMode.Default);
 
